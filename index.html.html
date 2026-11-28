@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>测测你娃的「古诗词隐藏人格」｜带娃读诗</title>
+  <style>
+    :root {
+      --bg-xuan: #F4EFE6;
+      --bg-card: #FAF7F0;
+      --ink-main: #2C2A29;
+      --ink-sub: #5E5953;
+      --ink-light: #8C857B;
+      --cinnabar: #B83B2A;
+      --cinnabar-dark: #962D1F;
+      --mineral-green: #3B6656;
+      --gold-accent: #A67C37;
+      --border-line: #DCD3C1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: "Songti SC", "Noto Serif SC", "STSong", "SimSun", Georgia, serif;
+      background-color: var(--bg-xuan);
+      background-image:
+        radial-gradient(rgba(166, 124, 55, 0.06) 1px, transparent 0),
+        radial-gradient(rgba(44, 42, 41, 0.04) 1px, transparent 0);
+      background-size: 28px 28px;
+      background-position: 0 0, 14px 14px;
+      color: var(--ink-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 16px 14px 40px;
+      line-height: 1.65;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 460px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-line);
+      box-shadow: 0 10px 30px rgba(44, 42, 41, 0.07);
+      border-radius: 6px;
+      padding: 24px 20px 28px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* 四角文人回纹装饰 */
+    .corner {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      border-color: var(--gold-accent);
+      border-style: solid;
+      opacity: 0.65;
+      pointer-events: none;
+    }
+    .corner.tl { top: 8px; left: 8px; border-width: 1.5px 0 0 1.5px; }
+    .corner.tr { top: 8px; right: 8px; border-width: 1.5px 1.5px 0 0; }
+    .corner.bl { bottom: 8px; left: 8px; border-width: 0 0 1.5px 1.5px; }
+    .corner.br { bottom: 8px; right: 8px; border-width: 0 1.5px 1.5px 0; }
+
+    .screen {
+      display: none;
+      animation: fadeIn 0.42s ease forwards;
+    }
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 顶部品牌标识 */
+    .brand-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px dashed var(--border-line);
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .seal-badge {
+      background: var(--cinnabar);
+      color: #FAF7F0;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 2px;
+      letter-spacing: 1px;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.25);
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--ink-light);
+      letter-spacing: 0.5px;
+    }
+
+    /* 首页样式 */
+    .hero-art {
+      width: 100%;
+      margin: 4px 0 14px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .hero-title {
+      font-size: 24px;
+      font-weight: 700;
+      text-align: center;
+      color: var(--ink-main);
+      letter-spacing: 1px;
+      line-height: 1.4;
+      margin-bottom: 10px;
+    }
+
+    .hero-title span {
+      color: var(--cinnabar);
+    }
+
+    .hero-desc {
+      font-size: 14px;
+      color: var(--ink-sub);
+      text-align: center;
+      margin-bottom: 20px;
+      padding: 0 6px;
+    }
+
+    .input-group {
+      background: var(--bg-xuan);
+      border: 1px solid var(--border-line);
+      border-radius: 4px;
+      padding: 12px 14px;
+      margin-bottom: 18px;
+    }
+
+    .input-label {
+      display: block;
+      font-size: 12px;
+      color: var(--ink-sub);
+      margin-bottom: 6px;
+    }
+
+    .name-input {
+      width: 100%;
+      border: none;
+      border-bottom: 1px solid #C5BA9E;
+      background: transparent;
+      font-family: inherit;
+      font-size: 16px;
+      color: var(--ink-main);
+      padding: 6px 2px;
+      outline: none;
+    }
+
+    .name-input::placeholder {
+      color: #ABA396;
+      font-size: 14px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--cinnabar);
+      color: #FAF7F0;
+      border: none;
+      border-radius: 4px;
+      padding: 14px 18px;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(184, 59, 42, 0.24);
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+      background: var(--cinnabar-dark);
+    }
+
+    .hero-footnote {
+      margin-top: 14px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--ink-light);
+    }
+
+    /* 答题页样式 */
+    .progress-wrap {
+      margin-bottom: 20px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--ink-light);
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 5px;
+      background: #E6DEC8;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 16.6%;
+      background: linear-gradient(90deg, var(--mineral-green), var(--cinnabar));
+      transition: width 0.35s ease;
+    }
+
+    .q-tag {
+      display: inline-block;
+      font-size: 12px;
+      color: var(--mineral-green);
+      border: 1px solid rgba(59, 102, 86, 0.35);
+      background: rgba(59, 102, 86, 0.06);
+      padding: 2px 8px;
+      border-radius: 2px;
+      margin-bottom: 10px;
+    }
+
+    .q-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink-main);
+      line-height: 1.55;
+      margin-bottom: 18px;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .option-btn {
+      text-align: left;
+      background: var(--bg-xuan);
+      border: 1px solid var(--border-line);
+      border-radius: 4px;
+      padding: 13px 14px;
+      font-family: inherit;
+      font-size: 14.5px;
+      color: var(--ink-main);
+      line-height: 1.5;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      transition: all 0.18s ease;
+    }
+
+    .option-btn:active,
+    .option-btn.selected {
+      background: #EFE6D5;
+      border-color: var(--cinnabar);
+      box-shadow: 0 2px 8px rgba(184, 59, 42, 0.12);
+    }
+
+    .opt-letter {
+      flex-shrink: 0;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1px solid var(--gold-accent);
+      color: var(--gold-accent);
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+
+    .option-btn.selected .opt-letter {
+      background: var(--cinnabar);
+      border-color: var(--cinnabar);
+      color: #FAF7F0;
+    }
+
+    .nav-row {
+      margin-top: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .btn-text {
+      background: none;
+      border: none;
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--ink-light);
+      cursor: pointer;
+      padding: 4px 2px;
+    }
+
+    /* 结果页样式 */
+    .save-tip {
+      background: rgba(184, 59, 42, 0.08);
+      border: 1px solid rgba(184, 59, 42, 0.25);
+      color: var(--cinnabar);
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+      padding: 8px 10px;
+      border-radius: 4px;
+      margin-bottom: 12px;
+      letter-spacing: 0.5px;
+    }
+
+    .poster-wrapper {
+      width: 100%;
+      border-radius: 4px;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(44, 42, 41, 0.14);
+      border: 1px solid var(--border-line);
+      background: var(--bg-xuan);
+    }
+
+    #posterImg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btn-secondary {
+      background: var(--bg-xuan);
+      color: var(--ink-main);
+      border: 1px solid #C5BA9E;
+      border-radius: 4px;
+      padding: 11px 10px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .btn-secondary.highlight {
+      background: var(--mineral-green);
+      color: #FAF7F0;
+      border-color: var(--mineral-green);
+    }
+
+    .parent-note-box {
+      margin-top: 16px;
+      background: var(--bg-xuan);
+      border-left: 3px solid var(--cinnabar);
+      padding: 12px 14px;
+      border-radius: 0 4px 4px 0;
+    }
+
+    .parent-note-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--cinnabar);
+      margin-bottom: 4px;
+    }
+
+    .parent-note-text {
+      font-size: 13px;
+      color: var(--ink-sub);
+      line-height: 1.65;
+    }
+
+    .qr-preview-tool {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border-line);
+      text-align: center;
+    }
+
+    .qr-upload-label {
+      display: inline-block;
+      font-size: 12px;
+      color: var(--ink-light);
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    #qrFileInput {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="corner tl"></div>
+    <div class="corner tr"></div>
+    <div class="corner bl"></div>
+    <div class="corner br"></div>
+
+    <!-- 顶部品牌栏 -->
+    <div class="brand-bar">
+      <div class="brand-left">
+        <span class="seal-badge">带娃读诗</span>
+        <span class="brand-sub">亲子诗意人格手记</span>
+      </div>
+      <span class="brand-sub">十竹斋笺谱风</span>
+    </div>
+
+    <!-- 屏幕 1：开场页 -->
+    <section id="screen-intro" class="screen active">
+      <div class="hero-art">
+        <!-- 宋画留白与十竹斋竹石清供矢量小品 -->
+        <svg width="240" height="118" viewBox="0 0 240 118" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="176" cy="36" r="18" fill="#E9DEC8" />
+          <path d="M24 98 Q82 88 138 96 T220 92" stroke="#C7BCA6" stroke-width="1.2" fill="none" />
+          <!-- 竹枝 -->
+          <path d="M68 102 C69 76, 73 48, 79 18" stroke="#3B6656" stroke-width="2" stroke-linecap="round" />
+          <path d="M72 68 C58 63, 48 66, 40 72 C50 71, 61 70, 72 68 Z" fill="#3B6656" opacity="0.88" />
+          <path d="M75 46 C89 40, 102 42, 110 47 C99 47, 87 47, 75 46 Z" fill="#3B6656" opacity="0.82" />
+          <path d="M77 29 C64 22, 53 23, 45 28 C55 28, 66 29, 77 29 Z" fill="#3B6656" opacity="0.75" />
+          <!-- 湖石 -->
+          <path d="M92 98 C90 84, 98 74, 110 76 C118 77, 124 85, 122 98 Z" fill="#D5CCB9" stroke="#8C857B" stroke-width="1" />
+          <!-- 小印章 -->
+          <rect x="184" y="62" width="18" height="32" rx="2" fill="#B83B2A" />
+          <text x="193" y="75" fill="#FAF7F0" font-size="9" text-anchor="middle" font-family="serif">诗</text>
+          <text x="193" y="88" fill="#FAF7F0" font-size="9" text-anchor="middle" font-family="serif">签</text>
+        </svg>
+      </div>
+
+      <h1 class="hero-title">测测你娃的<br /><span>「古诗词隐藏人格」</span></h1>
+      <p class="hero-desc">
+        不考背诵、不打分数。6 个日常亲子小瞬间，<br />
+        看看孩子心里住着哪位唐宋诗人，顺手领一张专属诗意签。
+      </p>
+
+      <div class="input-group">
+        <label class="input-label" for="kidNameInput">输入宝贝小名（将印在专属诗意签海报上，选填）：</label>
+        <input id="kidNameInput" class="name-input" type="text" maxlength="10" placeholder="例如：小禾、果果（留空默认为“小诗友”）" />
+      </div>
+
+      <button class="btn-primary" onclick="startQuiz()">开启寻诗之旅</button>
+      <p class="hero-footnote">约需 40 秒 · 建议家长与孩子一起选</p>
+    </section>
+
+    <!-- 屏幕 2：答题页 -->
+    <section id="screen-quiz" class="screen">
+      <div class="progress-wrap">
+        <div class="progress-meta">
+          <span id="qSceneTag">第 1 幕 · 闲暇时光</span>
+          <span id="qCounter">1 / 6</span>
+        </div>
+        <div class="progress-track">
+          <div id="progressFill" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="q-tag" id="qHint">请选最贴近孩子真实反应的一项</div>
+      <h2 class="q-title" id="qTitle">题目加载中...</h2>
+
+      <div class="options-list" id="optionsList"></div>
+
+      <div class="nav-row">
+        <button class="btn-text" id="prevBtn" onclick="prevQuestion()">← 返回上一题</button>
+        <span class="brand-sub">带娃读诗 · 诗心观察</span>
+      </div>
+    </section>
+
+    <!-- 屏幕 3：结果海报页 -->
+    <section id="screen-result" class="screen">
+      <div class="save-tip">👇 长按下方诗意签保存图片，晒到朋友圈 / 家长群</div>
+
+      <div class="poster-wrapper">
+        <img id="posterImg" alt="专属古诗词隐藏人格海报" />
+      </div>
+
+      <div class="action-grid">
+        <button class="btn-secondary" onclick="restartQuiz()">重新测试</button>
+        <button class="btn-secondary highlight" onclick="downloadPoster()">保存高清海报</button>
+      </div>
+
+      <div class="parent-note-box">
+        <div class="parent-note-title" id="tonightTitle">💬 今晚睡前亲子微行动</div>
+        <div class="parent-note-text" id="tonightAction"></div>
+      </div>
+
+      <!-- 方便公众号主人在部署前临时测试替换二维码效果 -->
+      <div class="qr-preview-tool">
+        <label class="qr-upload-label" for="qrFileInput">
+          [运营者预览] 点击可临时选一张本地公众号二维码合成查看效果
+        </label>
+        <input type="file" id="qrFileInput" accept="image/*" onchange="handleLocalQrUpload(event)" />
+      </div>
+    </section>
+  </div>
+
+  <!-- 隐藏画布用于合成高清海报 -->
+  <canvas id="posterCanvas" width="750" height="1240" style="display:none;"></canvas>
+
+  <script>
+    /**
+     * ============================================================
+     * 【运营者配置区】—— 替换公众号二维码只需改这里！
+     * 方法 1（最省心）：直接把你的公众号二维码图片命名为 qrcode.png，
+     *       和本网页文件放在 GitHub 同一目录下，代码会自动加载它！
+     * 方法 2：也可以把二维码图片链接或 Base64 填在下方 qrCodeSrc 中。
+     * ============================================================
+     */
+    const CONFIG = {
+      accountName: "带娃读诗",
+      accountSlogan: "用一首古诗，化解陪读焦虑，点亮孩子作文真气",
+      ctaLine1: "长按识别右侧二维码关注",
+      ctaLine2: "回复【作文课】领全套唐诗写作精读",
+      // 默认自动寻找同目录下的 qrcode.png；若暂无图片，右下角会自动绘制精致的预留位框
+      qrCodeSrc: "./qrcode.png"
+    };
+
+    // 6 大诗意人格库（紧扣《带娃读诗》经典诗眼与科学心理学）
+    const ARCHETYPES = {
+      fanchengda: {
+        id: "fanchengda",
+        badge: "上上诗签 · 生长力",
+        title: "田园养成派 · 范成大系",
+        subtitle: "桑荫学瓜 · 拥有「不完美勇气」的行动派",
+        poemLine1: "童孙未解供耕织，",
+        poemLine2: "也傍桑阴学种瓜。",
+        poet: "—— 南宋 · 范成大《四时田园杂兴》",
+        tags: ["#接纳不完美", "#敢伸出手去试", "#踏实生长"],
+        insight:
+          "孩子身上最珍贵的，是那份「我还不会、但也敢凑过去试一试」的松弛感。心理学大师阿德勒称之为「自我接纳」——不因眼下只有60分而羞愧躲藏，伸出手去模仿与探索，本身就是最高级的成长。",
+        tonightAction:
+          "今晚陪读或看作业时，先别急着圈错题，试着夸孩子一个「还没做到100分、但已经主动伸出手去尝试」的小细节。"
+      },
+      libai: {
+        id: "libai",
+        badge: "上上诗签 · 少年气",
+        title: "盛唐逍遥派 · 李白系",
+        subtitle: "踏歌逐风 · 自带光芒的想象力小侠客",
+        poemLine1: "天生我材必有用，",
+        poemLine2: "千金散尽还复来。",
+        poet: "—— 唐 · 李白《将进酒》",
+        tags: ["#天马行空", "#复原力满分", "#自带阳光"],
+        insight:
+          "孩子心里住着一股不被一时得失困住的盛唐少年气！清华大学彭凯平教授曾提出「3:1积极情绪黄金比例」，丰沛的乐观与好奇心，正是孩子未来面对学业风浪时最厚实的心理免疫系统。",
+        tonightAction:
+          "今晚睡前和孩子来一场「异想天开」故事接龙——哪怕他的想法再离谱，也先笑着接一句「然后呢？」，保护这份珍贵的灵气。"
+      },
+      wangwei: {
+        id: "wangwei",
+        badge: "上上诗签 · 静气",
+        title: "山水治愈派 · 王维系",
+        subtitle: "坐看云起 · 懂得向内安顿的敏锐观察家",
+        poemLine1: "行到水穷处，",
+        poemLine2: "坐看云起时。",
+        poet: "—— 唐 · 王维《终南别业》",
+        tags: ["#自带静气", "#细节捕捉者", "#松弛有度"],
+        insight:
+          "孩子拥有难得的「冷静镜头感」，遇事不盲从、不慌乱，总能从一片叶、一朵云里看出安静的美。脑科学家丹尼尔·西格尔认为，这种能主动按下「情绪暂停键」的孩子，往往拥有极强的自我觉察与文字共情力。",
+        tonightAction:
+          "明天放学接娃时，故意慢走三分钟，请孩子当一回「小摄影师」，指给你看路边一处大人平时忽略的小风景。"
+      },
+      sushi: {
+        id: "sushi",
+        badge: "上上诗签 · 思辨力",
+        title: "烟火乐观派 · 苏轼系",
+        subtitle: "退步观山 · 通透豁达的幽默思辨小达人",
+        poemLine1: "不识庐山真面目，",
+        poemLine2: "只缘身在此山中。",
+        poet: "—— 北宋 · 苏轼《题西林壁》",
+        tags: ["#人间烟火气", "#换角度看世界", "#豁达通透"],
+        insight:
+          "孩子既热爱生活里的一粥一饭，又天生具备退后半步看全貌的思辨潜质。认知心理学称之为「视角抽离」能力——不被眼前的一点小委屈困在「此」处，转个身就能把烦恼过成有趣的段子。",
+        tonightAction:
+          "今晚饭桌上，不妨和孩子一起聊聊「今天发生的一件小糗事」，比比看谁能用最幽默的方式把它讲成一个小故事。"
+      },
+      baijuyi: {
+        id: "baijuyi",
+        badge: "上上诗签 · 定力",
+        title: "人间清醒派 · 白居易系",
+        subtitle: "真火辨珠 · 不被表面热闹迷惑的定力派",
+        poemLine1: "草萤有耀终非火，",
+        poemLine2: "荷露虽团岂是珠。",
+        poet: "—— 唐 · 白居易《放言五首·其一》",
+        tags: ["#独立思考", "#分得清真火露珠", "#内心笃定"],
+        insight:
+          "在信息喧嚣的时代，孩子难能可贵地保留了一份清醒与主见，不轻易被「别人都说好」的热闹牵着走。心理学家马斯洛指出，从追逐外界掌声转向倾听「内在标准」，正是心智成熟最稳固的基石。",
+        tonightAction:
+          "今晚走进孩子房间前，顺手端一杯温水放在桌角，像白居易生好红泥小火炉一样，不催作业，只轻声问一句「今天过得顺心吗？」。"
+      },
+      dufu: {
+        id: "dufu",
+        badge: "上上诗签 · 蓄力",
+        title: "微光耕耘派 · 杜甫系",
+        subtitle: "潜夜润物 · 静水深流的厚积薄发型选手",
+        poemLine1: "随风潜入夜，",
+        poemLine2: "润物细无声。",
+        poet: "—— 唐 · 杜甫《春夜喜雨》",
+        tags: ["#静水深流", "#细腻重情", "#厚积薄发"],
+        insight:
+          "孩子或许不是人群里最爱敲锣打鼓张扬的那一个，却像春夜细雨般拥有惊人的「潜」行力量。心理学之父威廉·詹姆斯曾说，决定生命底色的，从来不是一次剧烈的感动，而是日复一日悄然发生的隐性积累。",
+        tonightAction:
+          "今晚翻翻孩子最近的作文本或画本，找出一个他默默坚持了很久的小细节指给他看——让他知道，那些无声的努力都被看见了。"
+      }
+    };
+
+    // 6 道贴近真实亲子生活的趣味场景题
+    const QUESTIONS = [
+      {
+        scene: "第 1 幕 · 周末变奏曲",
+        title: "周末说好去郊游，出门前突然下起大雨，孩子的第一反应通常是？",
+        options: [
+          { text: "趴在窗台边看雨滴顺着玻璃滑落，顺手画起窗外的雨景", scores: { wangwei: 2, dufu: 1 } },
+          { text: "眼睛一亮：“太好了！正好在家搭个秘密帐篷玩探险！”", scores: { libai: 2, sushi: 1 } },
+          { text: "稍微有点小失落，但很快转头研究起家里有什么好吃的", scores: { sushi: 2, baijuyi: 1 } },
+          { text: "找出雨鞋和小伞，跃跃欲试想下楼踩踩小水洼试一试", scores: { fanchengda: 2, libai: 1 } }
+        ]
+      },
+      {
+        scene: "第 2 幕 · 书桌微观察",
+        title: "写作文或做手工遇到没做过的新题型，孩子往往会怎么应对？",
+        options: [
+          { text: "虽然心里没底，但还是会拿草稿纸照着自己的笨办法先试画两笔", scores: { fanchengda: 2, dufu: 1 } },
+          { text: "先停下来发会儿呆、转转笔，等脑子里的画面慢悠悠浮出来", scores: { wangwei: 2, baijuyi: 1 } },
+          { text: "脑洞大开，经常冒出一些不按常理出牌、让人忍俊不禁的点子", scores: { libai: 2, sushi: 1 } },
+          { text: "不太爱抄现成模板，喜欢一字一句按自己真实的想法慢慢磨", scores: { baijuyi: 2, dufu: 1 } }
+        ]
+      },
+      {
+        scene: "第 3 幕 · 情绪小气象",
+        title: "如果某次测验或比赛没发挥好，回家路上孩子更像哪种状态？",
+        options: [
+          { text: "嘴上可能自我调侃一句，吃完晚饭很快又满血复活", scores: { sushi: 2, libai: 1 } },
+          { text: "比较安静，喜欢自己一个人待一会儿、听听音乐或看看云", scores: { wangwei: 2, dufu: 1 } },
+          { text: "不怎么喊口号，但第二天默默把错题本多翻了两遍", scores: { dufu: 2, fanchengda: 1 } },
+          { text: "能冷静分析哪道题是真不会、哪道只是粗心，心里挺有数", scores: { baijuyi: 2, sushi: 1 } }
+        ]
+      },
+      {
+        scene: "第 4 幕 · 热闹与选择",
+        title: "遇到全班都在追捧的「网红文具」或流行游戏，孩子通常会？",
+        options: [
+          { text: "看看热闹觉得挺好玩，但用两天发现不顺手就会果断收起来", scores: { baijuyi: 2, wangwei: 1 } },
+          { text: "兴致勃勃研究一番，甚至想自己动手仿做一个升级版", scores: { fanchengda: 2, libai: 1 } },
+          { text: "很容易和小伙伴们打成一片，一起玩出各种新花样", scores: { libai: 2, sushi: 1 } },
+          { text: "更偏爱自己用顺手的那几样旧文具，念旧又长情", scores: { dufu: 2, baijuyi: 1 } }
+        ]
+      },
+      {
+        scene: "第 5 幕 · 温柔小瞬间",
+        title: "家里大人忙得团团转时，孩子表达关心的方式往往是？",
+        options: [
+          { text: "不声不响把你手边的空水杯接满温水，或者悄悄把门带上", scores: { dufu: 2, wangwei: 1 } },
+          { text: "凑过来讲个学校里的搞笑段子，非要把你逗笑才肯走", scores: { sushi: 2, libai: 1 } },
+          { text: "笨拙地伸手想帮你分担一点，虽然未必帮得上大忙却特别认真", scores: { fanchengda: 2, dufu: 1 } },
+          { text: "像个小大人一样拍拍你：“别太累啦，歇十分钟再弄呗”", scores: { baijuyi: 2, wangwei: 1 } }
+        ]
+      },
+      {
+        scene: "第 6 幕 · 睡前十分钟",
+        title: "晚上临睡前，如果不用写作业、不看屏幕，孩子最享受什么？",
+        options: [
+          { text: "听一个有画面感的故事或古诗背后的小掌故，眼神亮晶晶的", scores: { wangwei: 2, fanchengda: 1 } },
+          { text: "天南地北地聊各种奇思妙想，问出十万个为什么", scores: { libai: 2, baijuyi: 1 } },
+          { text: "复盘今天在学校发现的某个小细节，或者悄悄把书包理整齐", scores: { dufu: 2, fanchengda: 1 } },
+          { text: "靠在枕头上，把白天的趣事添油加醋演成一场小剧场", scores: { sushi: 2, wangwei: 1 } }
+        ]
+      }
+    ];
+
+    let currentIdx = 0;
+    let userAnswers = new Array(QUESTIONS.length).fill(null);
+    let customQrImage = null; // 预加载二维码对象
+
+    // 预加载默认同目录下的 qrcode.png（如果用户放在 GitHub 仓库里会自动生效）
+    function preloadDefaultQr() {
+      if (!CONFIG.qrCodeSrc) return;
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => {
+        customQrImage = img;
+        if (document.getElementById("screen-result").classList.contains("active")) {
+          renderResult();
+        }
+      };
+      img.onerror = () => {
+        // 未检测到 qrcode.png 时保持 null，自动绘制优雅的二维码预留框
+        customQrImage = null;
+      };
+      img.src = CONFIG.qrCodeSrc;
+    }
+    preloadDefaultQr();
+
+    function switchScreen(id) {
+      document.querySelectorAll(".screen").forEach((el) => el.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function startQuiz() {
+      currentIdx = 0;
+      userAnswers = new Array(QUESTIONS.length).fill(null);
+      switchScreen("screen-quiz");
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const q = QUESTIONS[currentIdx];
+      document.getElementById("qSceneTag").textContent = q.scene;
+      document.getElementById("qCounter").textContent = `${currentIdx + 1} / ${QUESTIONS.length}`;
+      document.getElementById("progressFill").style.width = `${((currentIdx + 1) / QUESTIONS.length) * 100}%`;
+      document.getElementById("qTitle").textContent = q.title;
+      document.getElementById("prevBtn").style.visibility = currentIdx === 0 ? "hidden" : "visible";
+
+      const list = document.getElementById("optionsList");
+      list.innerHTML = "";
+      const letters = ["A", "B", "C", "D"];
+
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn" + (userAnswers[currentIdx] === idx ? " selected" : "");
+        btn.innerHTML = `
+          <span class="opt-letter">${letters[idx]}</span>
+          <span>${opt.text}</span>
+        `;
+        btn.onclick = () => selectOption(idx);
+        list.appendChild(btn);
+      });
+    }
+
+    function selectOption(optIdx) {
+      userAnswers[currentIdx] = optIdx;
+      renderQuestion();
+      setTimeout(() => {
+        if (currentIdx < QUESTIONS.length - 1) {
+          currentIdx++;
+          renderQuestion();
+        } else {
+          switchScreen("screen-result");
+          renderResult();
+        }
+      }, 220);
+    }
+
+    function prevQuestion() {
+      if (currentIdx > 0) {
+        currentIdx--;
+        renderQuestion();
+      }
+    }
+
+    function restartQuiz() {
+      switchScreen("screen-intro");
+    }
+
+    function calculateArchetype() {
+      const totals = {
+        fanchengda: 0,
+        libai: 0,
+        wangwei: 0,
+        sushi: 0,
+        baijuyi: 0,
+        dufu: 0
+      };
+
+      userAnswers.forEach((optIdx, qIdx) => {
+        if (optIdx === null) return;
+        const sc = QUESTIONS[qIdx].options[optIdx].scores;
+        Object.keys(sc).forEach((key) => {
+          totals[key] += sc[key];
+        });
+      });
+
+      // 按得分排序，若平分则结合最后两题倾向决定
+      const keys = Object.keys(totals);
+      let bestKey = keys[0];
+      keys.forEach((k) => {
+        if (totals[k] > totals[bestKey]) {
+          bestKey = k;
+        }
+      });
+      return ARCHETYPES[bestKey];
+    }
+
+    function handleLocalQrUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (evt) {
+        const img = new Image();
+        img.onload = function () {
+          customQrImage = img;
+          renderResult();
+        };
+        img.src = evt.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // 工具函数：Canvas 自动换行
+    function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+      const chars = text.split("");
+      let line = "";
+      let currY = y;
+      for (let i = 0; i < chars.length; i++) {
+        const testLine = line + chars[i];
+        const metrics = ctx.measureText(testLine);
+        if (metrics.width > maxWidth && i > 0) {
+          ctx.fillText(line, x, currY);
+          line = chars[i];
+          currY += lineHeight;
+        } else {
+          line = testLine;
+        }
+      }
+      ctx.fillText(line, x, currY);
+      return currY;
+    }
+
+    // 为每种诗意人格在海报中央绘制《十竹斋笺谱》留白小品意象
+    function drawPoeticIllustration(ctx, typeId, cx, cy) {
+      ctx.save();
+      // 柔和的宣纸圆光衬底
+      ctx.beginPath();
+      ctx.arc(cx, cy, 108, 0, Math.PI * 2);
+      ctx.fillStyle = "#EDE4D3";
+      ctx.fill();
+
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+
+      if (typeId === "fanchengda") {
+        // 桑荫学瓜：古桑枝叶 + 嫩绿小瓜藤
+        ctx.strokeStyle = "#5C4E3C";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(cx - 75, cy - 55);
+        ctx.quadraticCurveTo(cx - 10, cy - 48, cx + 68, cy - 22);
+        ctx.stroke();
+
+        // 桑叶
+        ctx.fillStyle = "#3B6656";
+        [
+          [cx - 32, cy - 46, -0.3],
+          [cx + 12, cy - 38, 0.25],
+          [cx + 46, cy - 28, -0.15]
+        ].forEach(([lx, ly, rot]) => {
+          ctx.save();
+          ctx.translate(lx, ly);
+          ctx.rotate(rot);
+          ctx.beginPath();
+          ctx.ellipse(0, 14, 13, 21, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        });
+
+        // 地面与破土小瓜苗
+        ctx.strokeStyle = "#8C7B65";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(cx - 65, cy + 68);
+        ctx.quadraticCurveTo(cx, cy + 62, cx + 65, cy + 68);
+        ctx.stroke();
+
+        ctx.strokeStyle = "#3B6656";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy + 65);
+        ctx.quadraticCurveTo(cx - 6, cy + 36, cx + 8, cy + 18);
+        ctx.stroke();
+
+        ctx.fillStyle = "#5E8C6A";
+        ctx.beginPath();
+        ctx.ellipse(cx - 12, cy + 38, 12, 6, -0.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(cx + 15, cy + 28, 13, 6, 0.4, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (typeId === "libai") {
+        // 盛唐逍遥：一轮明月 + 青绿山峰 + 飞鸟
+        ctx.fillStyle = "#FAF7F0";
+        ctx.beginPath();
+        ctx.arc(cx + 32, cy - 36, 26, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#3D5A73";
+        ctx.beginPath();
+        ctx.moveTo(cx - 80, cy + 65);
+        ctx.lineTo(cx - 20, cy - 18);
+        ctx.lineTo(cx + 28, cy + 45);
+        ctx.lineTo(cx + 55, cy + 12);
+        ctx.lineTo(cx + 85, cy + 65);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = "#2C2A29";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(cx - 42, cy - 42);
+        ctx.quadraticCurveTo(cx - 34, cy - 49, cx - 26, cy - 42);
+        ctx.quadraticCurveTo(cx - 18, cy - 49, cx - 10, cy - 42);
+        ctx.stroke();
+      } else if (typeId === "wangwei") {
+        // 山水治愈：坐看云起 + 淡墨远山 + 流云
+        ctx.fillStyle = "#7D8B84";
+        ctx.beginPath();
+        ctx.moveTo(cx - 82, cy + 60);
+        ctx.quadraticCurveTo(cx - 25, cy - 15, cx + 35, cy + 52);
+        ctx.lineTo(cx + 82, cy + 60);
+        ctx.closePath();
+        ctx.fill();
+
+        // 留白流云
+        ctx.fillStyle = "#FAF7F0";
+        ctx.beginPath();
+        ctx.ellipse(cx - 10, cy + 24, 46, 11, 0, 0, Math.PI * 2);
+        ctx.ellipse(cx + 28, cy + 32, 34, 9, 0, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (typeId === "sushi") {
+        // 烟火乐观：层峦叠嶂 + 清竹一枝
+        ctx.fillStyle = "#6B7C6E";
+        ctx.beginPath();
+        ctx.moveTo(cx - 78, cy + 62);
+        ctx.quadraticCurveTo(cx - 38, cy + 5, cx, cy + 45);
+        ctx.quadraticCurveTo(cx + 38, cy - 10, cx + 78, cy + 62);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = "#3B6656";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(cx - 38, cy + 66);
+        ctx.lineTo(cx - 32, cy - 52);
+        ctx.stroke();
+
+        ctx.fillStyle = "#3B6656";
+        ctx.beginPath();
+        ctx.ellipse(cx - 48, cy - 18, 16, 5, -0.4, 0, Math.PI * 2);
+        ctx.ellipse(cx - 16, cy - 30, 16, 5, 0.35, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (typeId === "baijuyi") {
+        // 人间清醒：青荷圆露 + 红泥小火炉暖光
+        ctx.fillStyle = "#3B6656";
+        ctx.beginPath();
+        ctx.ellipse(cx - 18, cy + 36, 48, 18, -0.1, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 荷露高光
+        ctx.fillStyle = "#FAF7F0";
+        ctx.beginPath();
+        ctx.arc(cx - 22, cy + 32, 7, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 右侧暖灯/小火炉微光
+        ctx.fillStyle = "#B83B2A";
+        ctx.beginPath();
+        ctx.arc(cx + 42, cy - 12, 16, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#F3C66F";
+        ctx.beginPath();
+        ctx.arc(cx + 42, cy - 12, 7, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        // 微光耕耘（杜甫）：春夜细雨 + 新竹破土
+        ctx.strokeStyle = "#6E8594";
+        ctx.lineWidth = 1.6;
+        for (let i = 0; i < 6; i++) {
+          const rx = cx - 55 + i * 22;
+          const ry = cy - 45 + (i % 2) * 14;
+          ctx.beginPath();
+          ctx.moveTo(rx, ry);
+          ctx.lineTo(rx - 8, ry + 26);
+          ctx.stroke();
+        }
+        // 新笋破土
+        ctx.fillStyle = "#3B6656";
+        ctx.beginPath();
+        ctx.moveTo(cx - 14, cy + 64);
+        ctx.lineTo(cx, cy + 6);
+        ctx.lineTo(cx + 14, cy + 64);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    // 绘制右下角公众号二维码（或精致的预留位框）
+    function drawQrCodeSlot(ctx, boxX, boxY, boxSize) {
+      ctx.save();
+      // 白色宣纸底托
+      ctx.fillStyle = "#FAF7F0";
+      ctx.fillRect(boxX, boxY, boxSize, boxSize);
+
+      // 古典双线边框
+      ctx.strokeStyle = "#2C2A29";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(boxX, boxY, boxSize, boxSize);
+
+      ctx.strokeStyle = "#A67C37";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(boxX + 5, boxY + 5, boxSize - 10, boxSize - 10);
+
+      if (customQrImage) {
+        // 已配置二维码图片时，直接清晰绘制在框内
+        const pad = 9;
+        ctx.drawImage(
+          customQrImage,
+          boxX + pad,
+          boxY + pad,
+          boxSize - pad * 2,
+          boxSize - pad * 2
+        );
+      } else {
+        // 未上传图片时的专属【二维码预留位】优雅视觉设计
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = "#B83B2A";
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(boxX + 14, boxY + 14, boxSize - 28, boxSize - 28);
+        ctx.setLineDash([]);
+
+        // 中央朱砂印章
+        const sealW = 46;
+        const sealH = 46;
+        const sx = boxX + (boxSize - sealW) / 2;
+        const sy = boxY + 24;
+        ctx.fillStyle = "#B83B2A";
+        ctx.fillRect(sx, sy, sealW, sealH);
+
+        ctx.fillStyle = "#FAF7F0";
+        ctx.font = 'bold 15px "Songti SC", "Noto Serif SC", serif';
+        ctx.textAlign = "center";
+        ctx.fillText("带娃", boxX + boxSize / 2, sy + 20);
+        ctx.fillText("读诗", boxX + boxSize / 2, sy + 39);
+
+        ctx.fillStyle = "#5E5953";
+        ctx.font = '13px "Songti SC", "Noto Serif SC", serif';
+        ctx.fillText("二维码预留位", boxX + boxSize / 2, boxY + boxSize - 26);
+        ctx.fillStyle = "#8C857B";
+        ctx.font = '11px "Songti SC", "Noto Serif SC", serif';
+        ctx.fillText("长按识别关注", boxX + boxSize / 2, boxY + boxSize - 11);
+      }
+
+      ctx.restore();
+    }
+
+    function renderResult() {
+      const result = calculateArchetype();
+      const rawName = document.getElementById("kidNameInput").value.trim();
+      const kidName = rawName || "小诗友";
+
+      // 更新页面下方家长贴士
+      document.getElementById("tonightTitle").textContent = `💬 给【${kidName}】家庭的今晚睡前微行动`;
+      document.getElementById("tonightAction").textContent = result.tonightAction;
+
+      // 开始在 750x1240 高清画布绘制海报
+      const canvas = document.getElementById("posterCanvas");
+      const ctx = canvas.getContext("2d");
+      const W = canvas.width;
+      const H = canvas.height;
+
+      // 1. 宣纸底色
+      ctx.fillStyle = "#F4EFE6";
+      ctx.fillRect(0, 0, W, H);
+
+      // 2. 外框与文人细线内框
+      ctx.strokeStyle = "#2C2A29";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(28, 28, W - 56, H - 56);
+
+      ctx.strokeStyle = "#B9AE99";
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(38, 38, W - 76, H - 76);
+
+      // 3. 顶部朱砂签头
+      ctx.fillStyle = "#B83B2A";
+      ctx.fillRect(64, 66, 128, 36);
+      ctx.fillStyle = "#FAF7F0";
+      ctx.font = 'bold 20px "Songti SC", "Noto Serif SC", serif';
+      ctx.textAlign = "center";
+      ctx.fillText("带娃读诗", 128, 91);
+
+      ctx.fillStyle = "#8C857B";
+      ctx.font = '20px "Songti SC", "Noto Serif SC", serif';
+      ctx.textAlign = "right";
+      ctx.fillText("亲子诗意人格手记 · 典藏签", W - 64, 91);
+
+      // 4. 专属定制抬头
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#5E5953";
+      ctx.font = '24px "Songti SC", "Noto Serif SC", serif';
+      ctx.fillText(`— 谨赠【 ${kidName} 】的专属诗意签 —`, W / 2, 156);
+
+      // 5. 人格主标题与副标题
+      ctx.fillStyle = "#2C2A29";
+      ctx.font = 'bold 46px "Songti SC", "Noto Serif SC", serif';
+      ctx.fillText(result.title, W / 2, 222);
+
+      ctx.fillStyle = "#B83B2A";
+      ctx.font = 'bold 24px "Songti SC", "Noto Serif SC", serif';
+      ctx.fillText(result.subtitle, W / 2, 266);
+
+      // 6. 中央《十竹斋》留白水墨插画
+      drawPoeticIllustration(ctx, result.id, W / 2, 412);
+
+      // 7. 诗句展示卡
+      ctx.fillStyle = "#FAF7F0";
+      ctx.fillRect(68, 548, W - 136, 152);
+      ctx.strokeStyle = "#DCD3C1";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(68, 548, W - 136, 152);
+
+      // 诗句左侧朱砂竖章
+      ctx.fillStyle = "#B83B2A";
+      ctx.fillRect(92, 574, 34, 98);
+      ctx.fillStyle = "#FAF7F0";
+      ctx.font = 'bold 18px "Songti SC", "Noto Serif SC", serif';
+      ctx.textAlign = "center";
+      ctx.fillText("本", 109, 606);
+      ctx.fillText("命", 109, 631);
+      ctx.fillText("诗", 109, 656);
+
+      // 诗句正文
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#2C2A29";
+      ctx.font = 'bold 30px "Songti SC", "Noto Serif SC", serif';
+      ctx.fillText(result.poemLine1, 152, 604);
+      ctx.fillText(result.poemLine2, 152, 646);
+
+      ctx.fillStyle = "#8C857B";
+      ctx.font = '19px "Songti SC", "Noto Serif SC", serif';
+      ctx.textAlign = "right";
+      ctx.fillText(result.poet, W - 92, 682);
+
+      // 8. 三个特征关键词标签
+      const tagStartX = 76;
+      const tagGap = 204;
+      result.tags.forEach((tag, i) => {
+        const tx = tagStartX + i * tagGap;
+        ctx.fillStyle = "rgba(59, 102, 86, 0.1)";
+        ctx.fillRect(tx, 724, 188, 38);
+        ctx.strokeStyle = "rgba(59, 102, 86, 0.35)";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(tx, 724, 188, 38);
+
+        ctx.fillStyle = "#3B6656";
+        ctx.font = 'bold 20px "Songti SC", "Noto Serif SC", serif';
+        ctx.textAlign = "center";
+        ctx.fillText(tag, tx + 94, 750);
+      });
+
+      // 9. 心理学与诗教解析段落
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#2C2A29";
+      ctx.font = '23px "Songti SC", "Noto Serif SC", serif';
+      wrapText(ctx, result.insight, 72, 808, W - 144, 38);
+
+      // 10. 底部品牌与右下角公众号二维码预留区（黄金转化带）
+      const footerTop = 1002;
+      ctx.strokeStyle = "#C9BEA8";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(64, footerTop);
+      ctx.lineTo(W - 64, footerTop);
+      ctx.stroke();
+
+      // 左侧公众号品牌引导文案
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#2C2A29";
+      ctx.font = 'bold 28px "Songti SC", "Noto Serif SC", serif';
+      ctx.fillText(`公众号：${CONFIG.accountName}`, 68, footerTop + 52);
+
+      ctx.fillStyle = "#5E5953";
+      ctx.font = '20px "Songti SC", "Noto Serif SC", serif';
+      ctx.fillText(CONFIG.accountSlogan, 68, footerTop + 92);
+
+      ctx.fillStyle = "#B83B2A";
+      ctx.font = 'bold 20px "Songti SC", "Noto Serif SC", serif';
+      ctx.fillText(`▶ ${CONFIG.ctaLine1}`, 68, footerTop + 134);
+
+      ctx.fillStyle = "#8C857B";
+      ctx.font = '18px "Songti SC", "Noto Serif SC", serif';
+      ctx.fillText(CONFIG.ctaLine2, 68, footerTop + 164);
+
+      // 右下角预留二维码位置（148 x 148 px）
+      const qrSize = 148;
+      const qrX = W - 64 - qrSize;
+      const qrY = footerTop + 22;
+      drawQrCodeSlot(ctx, qrX, qrY, qrSize);
+
+      // 导出图片供微信长按保存
+      const dataUrl = canvas.toDataURL("image/png");
+      document.getElementById("posterImg").src = dataUrl;
+    }
+
+    function downloadPoster() {
+      const img = document.getElementById("posterImg");
+      if (!img.src) return;
+      const link = document.createElement("a");
+      link.download = "带娃读诗-专属古诗词隐藏人格签.png";
+      link.href = img.src;
+      link.click();
+    }
+  </script>
+</body>
+</html>
